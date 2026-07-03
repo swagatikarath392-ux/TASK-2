@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOM Manipulation</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#0f172a,#1e3a8a);
+    color:white;
+    transition:0.3s;
+    min-height:100vh;
+}
+
+body.light{
+    background:linear-gradient(135deg,#dbeafe,#93c5fd);
+    color:#111827;
+}
+
+nav{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 8%;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+    position:sticky;
+    top:0;
+}
+
+.logo{
+    font-size:28px;
+    font-weight:bold;
+}
+
+#themeBtn{
+    padding:10px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.hero{
+    text-align:center;
+    padding:60px 20px;
+}
+
+.hero h1{
+    font-size:45px;
+    margin-bottom:15px;
+}
+
+.hero p{
+    font-size:18px;
+    max-width:700px;
+    margin:auto;
+}
+
+.container{
+    max-width:1100px;
+    margin:30px auto;
+    padding:20px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:25px;
+}
+
+.card{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(12px);
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.3);
+}
+
+.card h2{
+    margin-bottom:20px;
+    text-align:center;
+}
+
+input, textarea{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border:none;
+    border-radius:10px;
+    outline:none;
+}
+
+textarea{
+    resize:none;
+    height:100px;
+}
+
+button{
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    background:#2563eb;
+    color:white;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+#status{
+    margin-top:15px;
+    text-align:center;
+}
+
+.input-group{
+    display:flex;
+    gap:10px;
+}
+
+.input-group button{
+    width:120px;
+}
+
+.filters{
+    display:flex;
+    gap:10px;
+    margin:20px 0;
+}
+
+.filters button{
+    flex:1;
+}
+
+#taskList{
+    list-style:none;
+}
+
+#taskList li{
+    background:rgba(255,255,255,0.1);
+    margin-bottom:10px;
+    padding:12px;
+    border-radius:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.completed span{
+    text-decoration:line-through;
+    opacity:0.6;
+}
+
+.task-buttons button{
+    padding:6px 10px;
+    margin-left:5px;
+}
+
+footer{
+    text-align:center;
+    padding:25px;
+}
+
+@media(max-width:768px){
+    .container{
+        grid-template-columns:1fr;
+    }
+
+    .hero h1{
+        font-size:32px;
+    }
+
+    .input-group,
+    .filters{
+        flex-direction:column;
+    }
+
+    .input-group button{
+        width:100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">DOM Manipulation</div>
+    <button id="themeBtn">switch</button>
+</nav>
+
+<section class="hero">
+    <h1>Validation</h1>
+    <p>
+        Contact Form Validation
+    </p>
+</section>
+
+<div class="container">
+
+    <!-- Contact Form -->
+    <div class="card">
+
+        <h2>Contact Form</h2>
+
+        <form id="contactForm">
+
+            <input type="text" id="name" placeholder="Your Name">
+
+            <input type="email" id="email" placeholder="Your Email">
+
+            <input type="text" id="subject" placeholder="Subject">
+
+            <textarea id="message"
+            placeholder="Your Message"></textarea>
+
+            <button type="submit">
+                Submit
+            </button>
+
+        </form>
+
+        <p id="status"></p>
+
+    </div>
+    <div class="card">
+
+        <h2>To-Do List</h2>
+
+        <div class="input-group">
+
+            <input type="text"
+            id="taskInput"
+            placeholder="Enter Task">
+
+            <button onclick="addTask()">
+                Add
+            </button>
+
+        </div>
+
+        <div class="filters">
+
+            <button onclick="filterTasks('all')">
+                All
+            </button>
+
+            <button onclick="filterTasks('completed')">
+                Completed
+            </button>
+
+            <button onclick="filterTasks('pending')">
+                Pending
+            </button>
+
+        </div>
+
+        <p id="taskCount"></p>
+
+        <ul id="taskList"></ul>
+
+    </div>
+
+</div>
+
+<footer>
+      Thank You:)
+</footer>
+
+<script>
+const themeBtn = document.getElementById("themeBtn");
+
+if(localStorage.getItem("theme")==="light"){
+    document.body.classList.add("light");
+    themeBtn.textContent="switch";
+}
+
+themeBtn.addEventListener("click",()=>{
+
+    document.body.classList.toggle("light");
+
+    if(document.body.classList.contains("light")){
+        localStorage.setItem("theme","light");
+        themeBtn.textContent="switch";
+    }else{
+        localStorage.setItem("theme","dark");
+        themeBtn.textContent="switch";
+    }
+});
+
+
+// Contact Form Validation
+document.getElementById("contactForm")
+.addEventListener("submit",function(e){
+
+    e.preventDefault();
+
+    let name=document.getElementById("name").value.trim();
+    let email=document.getElementById("email").value.trim();
+    let subject=document.getElementById("subject").value.trim();
+    let message=document.getElementById("message").value.trim();
+
+    let status=document.getElementById("status");
+
+    let emailPattern=/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+
+    if(name==="" || email==="" ||
+       subject==="" || message===""){
+
+        status.style.color="red";
+        status.textContent="Please fill all fields!";
+    }
+
+    else if(!emailPattern.test(email)){
+
+        status.style.color="red";
+        status.textContent="Please enter a valid email!";
+    }
+
+    else{
+
+        status.style.color="lightgreen";
+        status.textContent="Form submitted successfully!";
+
+        this.reset();
+    }
+});
+
+
+// To-Do List with Local Storage
+let tasks=JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks(){
+    localStorage.setItem("tasks",JSON.stringify(tasks));
+    renderTasks();
+}
+
+function addTask(){
+
+    let taskInput=document.getElementById("taskInput");
+
+    let text=taskInput.value.trim();
+
+    if(text===""){
+        alert("Please enter a task.");
+        return;
+    }
+
+    tasks.push({
+        text:text,
+        completed:false
+    });
+
+    taskInput.value="";
+
+    saveTasks();
+}
+
+function renderTasks(filter="all"){
+
+    let taskList=document.getElementById("taskList");
+
+    taskList.innerHTML="";
+
+    let filtered=tasks;
+
+    if(filter==="completed"){
+        filtered=tasks.filter(t=>t.completed);
+    }
+
+    if(filter==="pending"){
+        filtered=tasks.filter(t=>!t.completed);
+    }
+
+    filtered.forEach((task,index)=>{
+
+        let li=document.createElement("li");
+
+        if(task.completed){
+            li.classList.add("completed");
+        }
+
+        li.innerHTML=`
+        <span>${task.text}</span>
+
+        <div class="task-buttons">
+
+            <button onclick="toggleTask(${index})">
+            ✔
+            </button>
+
+            <button onclick="deleteTask(${index})">
+            bin
+            </button>
+
+        </div>
+        `;
+
+        taskList.appendChild(li);
+    });
+
+    document.getElementById("taskCount")
+    .textContent=`Total Tasks: ${tasks.length}`;
+}
+
+function toggleTask(index){
+
+    tasks[index].completed=
+    !tasks[index].completed;
+
+    saveTasks();
+}
+
+function deleteTask(index){
+
+    tasks.splice(index,1);
+
+    saveTasks();
+}
+
+function filterTasks(type){
+    renderTasks(type);
+}
+
+renderTasks();
+</script>
+
+</body>
+</html>
